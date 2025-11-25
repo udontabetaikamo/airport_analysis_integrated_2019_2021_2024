@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大分空港 利用状況分析 - 2019/2021/令和6年 統合比較</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', 'Noto Sans JP', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            color: white;
+            padding: 40px 20px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 20px;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.3em;
+            opacity: 0.95;
+        }
+        
+        .covid-notice {
+            background: rgba(255,193,7,0.9);
+            color: #333;
+            padding: 10px 20px;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+        
+        .main-section {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 30px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.3);
+        }
+        
+        h2 {
+            color: #1e3c72;
+            border-bottom: 4px solid #2a5298;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        h3 {
+            color: #2a5298;
+            margin: 25px 0 15px;
+            font-size: 1.4em;
+            border-left: 5px solid #2a5298;
+            padding-left: 15px;
+        }
+        
+        .passenger-stats {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin: 25px 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            border-left: 4px solid #2a5298;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .year-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .stat-number {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #1e3c72;
+            margin: 10px 0;
+        }
+        
+        .stat-description {
+            font-size: 1em;
+            color: #555;
+        }
+        
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        
+        .comparison-table th {
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+        
+        .comparison-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+            background: white;
+        }
+        
+        .comparison-table tr:hover td {
+            background: #f0f7ff;
+        }
+        
+        .year-2019 {
+            background: rgba(30, 60, 114, 0.1);
+        }
+        
+        .year-2021 {
+            background: rgba(255, 107, 53, 0.1);
+        }
+        
+        .year-2024 {
+            background: rgba(76, 175, 80, 0.1);
+        }
+        
+        .estimated {
+            background: rgba(255, 193, 7, 0.1);
+            font-style: italic;
+            position: relative;
+        }
+        
+        .estimated::after {
+            content: "推計";
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            font-size: 0.7em;
+            background: #FFC107;
+            color: #333;
+            padding: 2px 5px;
+            border-radius: 5px;
+        }
+        
+        .chart-container {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+        }
+        
+        .highlight-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+        }
+        
+        .highlight-box h4 {
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .highlight-box ul {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+        
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin: 30px 0;
+            border-bottom: 2px solid #e0e0e0;
+        }
+        
+        .tab {
+            padding: 12px 25px;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-size: 1.1em;
+            transition: all 0.3s;
+            position: relative;
+            color: #555;
+        }
+        
+        .tab.active {
+            color: #1e3c72;
+            font-weight: bold;
+        }
+        
+        .tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: #1e3c72;
+        }
+        
+        .tab:hover {
+            color: #1e3c72;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .legend-note {
+            background: #fff3cd;
+            border-left: 4px solid #FFC107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+        
+        .legend-note strong {
+            color: #856404;
+        }
+        
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 2em;
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-wrap: wrap;
+            }
+            
+            .tab {
+                flex: 1 1 auto;
+                min-width: 120px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>✈️ 大分空港 利用状況分析</h1>
+            <p class="subtitle">2019年・2021年・令和6年（2024年）統合比較分析</p>
+            <div class="covid-notice">
+                ⚠️ 2021年はCOVID-19の影響期間
+            </div>
+        </header>
+
+        <!-- 利用者数概要 -->
+        <div class="main-section">
+            <h2>📊 利用者数の推移と比較</h2>
+            
+            <div class="passenger-stats">
+                <h3>年間利用者総数</h3>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="year-label">2019年（令和元年）</div>
+                        <div class="stat-number">約200万人</div>
+                        <div class="stat-description">コロナ前の通常期</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="year-label">2021年（令和3年）</div>
+                        <div class="stat-number">約89.7万人</div>
+                        <div class="stat-description">前年比160.0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="year-label">2024年（令和6年）</div>
+                        <div class="stat-number">191.2万人</div>
+                        <div class="stat-description">前年比104.0%<br>回復率95.5%</div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="comparison-table">
+                <thead>
+                    <tr>
+                        <th>路線</th>
+                        <th>令和6年度実績</th>
+                        <th>前年比</th>
+                        <th>コロナ前比</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>国内線</strong></td>
+                        <td>1,815,080人</td>
+                        <td>+50,309人<br>(+2.8%)</td>
+                        <td>97.3%</td>
+                    </tr>
+                    <tr>
+                        <td><strong>国際線</strong></td>
+                        <td>97,374人</td>
+                        <td>+39,863人<br>(+69.3%)</td>
+                        <td>71.0%</td>
+                    </tr>
+                    <tr style="background: #f0f7ff;">
+                        <td><strong>合計</strong></td>
+                        <td><strong>1,912,454人</strong></td>
+                        <td><strong>+90,172人<br>(+5.0%)</strong></td>
+                        <td><strong>95.5%</strong></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- 詳細比較分析 -->
+        <div class="main-section">
+            <h2>🔍 2019年vs2021年 詳細比較と令和6年推計</h2>
+            
+            <div class="tabs">
+                <button class="tab active" onclick="showTab('route')">路線別分析</button>
+                <button class="tab" onclick="showTab('purpose')">利用目的</button>
+                <button class="tab" onclick="showTab('access')">アクセス手段</button>
+                <button class="tab" onclick="showTab('estimation')">令和6年推計</button>
+            </div>
+
+            <!-- 路線別分析 -->
+            <div id="route-tab" class="tab-content active">
+                <h3>路線別利用状況の変化</h3>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">項目</th>
+                            <th colspan="2">2019年</th>
+                            <th colspan="2">2021年</th>
+                            <th colspan="2" class="estimated">令和6年推計</th>
+                        </tr>
+                        <tr>
+                            <th>平日</th>
+                            <th>休日</th>
+                            <th>平日</th>
+                            <th>休日</th>
+                            <th class="estimated">平日</th>
+                            <th class="estimated">休日</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>首都圏</strong></td>
+                            <td class="year-2019">88.8%※</td>
+                            <td class="year-2019">88.5%※</td>
+                            <td class="year-2021">76.8%</td>
+                            <td class="year-2021">74.7%</td>
+                            <td class="estimated">75.5%</td>
+                            <td class="estimated">73.8%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>関西圏</strong></td>
+                            <td class="year-2019">0.1%</td>
+                            <td class="year-2019">0.1%</td>
+                            <td class="year-2021">20.6%</td>
+                            <td class="year-2021">17.6%</td>
+                            <td class="estimated">19.8%</td>
+                            <td class="estimated">18.2%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>中部圏</strong></td>
+                            <td class="year-2019">0.2%</td>
+                            <td class="year-2019">0.1%</td>
+                            <td class="year-2021">0%</td>
+                            <td class="year-2021">5.7%</td>
+                            <td class="estimated">2.5%</td>
+                            <td class="estimated">5.5%</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p style="font-size: 0.9em; color: #666; margin-top: 10px;">
+                    ※2019年の「その他」は主に首都圏路線と推定
+                </p>
+
+                <div class="chart-container">
+                    <canvas id="routeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 利用目的 -->
+            <div id="purpose-tab" class="tab-content">
+                <h3>利用目的の比較</h3>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th rowspan="2">目的</th>
+                            <th colspan="2">2019年</th>
+                            <th colspan="2">2021年</th>
+                            <th colspan="2" class="estimated">令和6年推計</th>
+                        </tr>
+                        <tr>
+                            <th>平日</th>
+                            <th>休日</th>
+                            <th>平日</th>
+                            <th>休日</th>
+                            <th class="estimated">平日</th>
+                            <th class="estimated">休日</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>ビジネス</strong></td>
+                            <td class="year-2019">58.3%</td>
+                            <td class="year-2019">36.1%</td>
+                            <td class="year-2021">60.2%</td>
+                            <td class="year-2021">21.9%</td>
+                            <td class="estimated">59.5%</td>
+                            <td class="estimated">28.5%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>観光・レジャー</strong></td>
+                            <td class="year-2019">41.7%</td>
+                            <td class="year-2019">63.9%</td>
+                            <td class="year-2021">23.3%</td>
+                            <td class="year-2021">49.3%</td>
+                            <td class="estimated">32.0%</td>
+                            <td class="estimated">55.8%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>個人用途</strong></td>
+                            <td class="year-2019">-</td>
+                            <td class="year-2019">-</td>
+                            <td class="year-2021">15.3%</td>
+                            <td class="year-2021">28.0%</td>
+                            <td class="estimated">8.5%</td>
+                            <td class="estimated">15.7%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="chart-container">
+                    <canvas id="purposeChart"></canvas>
+                </div>
+            </div>
+
+            <!-- アクセス手段 -->
+            <div id="access-tab" class="tab-content">
+                <h3>空港へのアクセス手段</h3>
+                
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>手段</th>
+                            <th>2019年平日</th>
+                            <th>2019年休日</th>
+                            <th>2021年平日</th>
+                            <th>2021年休日</th>
+                            <th class="estimated">令和6年推計</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>バス（全種）</strong></td>
+                            <td class="year-2019">69.9%</td>
+                            <td class="year-2019">58.4%</td>
+                            <td class="year-2021">334人</td>
+                            <td class="year-2021">306人</td>
+                            <td class="estimated">62.5%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>自家用車</strong></td>
+                            <td class="year-2019">30.1%</td>
+                            <td class="year-2019">41.6%</td>
+                            <td class="year-2021">285人</td>
+                            <td class="year-2021">226人</td>
+                            <td class="estimated">32.0%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>その他</strong></td>
+                            <td class="year-2019">-</td>
+                            <td class="year-2019">-</td>
+                            <td class="year-2021">357人</td>
+                            <td class="year-2021">359人</td>
+                            <td class="estimated">5.5%</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="chart-container">
+                    <canvas id="accessChart"></canvas>
+                </div>
+            </div>
+
+            <!-- 令和6年推計 -->
+            <div id="estimation-tab" class="tab-content">
+                <h3>令和6年（2024年）利用状況推計</h3>
+                
+                <div class="legend-note">
+                    <strong>📌 推計方法：</strong>
+                    令和6年の実績利用者数（191.2万人）を基に、2019年と2021年の利用パターンから回復傾向を考慮して推計
+                </div>
+
+                <div class="highlight-box">
+                    <h4>🎯 令和6年推計値（年間191.2万人ベース）</h4>
+                    <ul>
+                        <li><strong>路線別：</strong>
+                            <ul style="margin-left: 20px;">
+                                <li>首都圏路線：約144万人（75.3%）</li>
+                                <li>関西路線：約36万人（18.8%）</li>
+                                <li>中部路線：約7.6万人（4.0%）</li>
+                                <li>その他：約3.6万人（1.9%）</li>
+                            </ul>
+                        </li>
+                        <li><strong>利用目的：</strong>
+                            <ul style="margin-left: 20px;">
+                                <li>ビジネス利用：約86万人（45%）</li>
+                                <li>観光・レジャー：約86万人（45%）</li>
+                                <li>個人用途：約19万人（10%）</li>
+                            </ul>
+                        </li>
+                        <li><strong>アクセス手段：</strong>
+                            <ul style="margin-left: 20px;">
+                                <li>バス利用：約119万人（62.2%）</li>
+                                <li>自家用車：約61万人（31.9%）</li>
+                                <li>その他：約11万人（5.9%）</li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="chart-container">
+                    <canvas id="estimationChart"></canvas>
+                </div>
+
+                <div class="highlight-box" style="background: linear-gradient(135deg, #4CAF50 0%, #8BC34A 100%); margin-top: 30px;">
+                    <h4>📈 回復状況の分析</h4>
+                    <ul>
+                        <li><strong>国内線：</strong>コロナ前の97.3%まで回復</li>
+                        <li><strong>国際線：</strong>71.0%の回復率（段階的に回復中）</li>
+                        <li><strong>ビジネス需要：</strong>在宅勤務の定着により完全回復には至らず</li>
+                        <li><strong>観光需要：</strong>国内観光が牽引し、順調に回復</li>
+                        <li><strong>2025年見通し：</strong>コロナ前水準への完全回復が期待される</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- 分析まとめ -->
+        <div class="main-section">
+            <h2>💡 分析結果のまとめ</h2>
+            
+            <div class="highlight-box">
+                <h4>主要な発見事項</h4>
+                <ul>
+                    <li><strong>路線構成の変化：</strong>
+                        2019年の「その他」中心から、2021年は「首都圏・関西・中部」の3路線体制へ明確化
+                    </li>
+                    <li><strong>利用目的の変化：</strong>
+                        コロナ禍でビジネス需要が減少、観光需要の比重が相対的に増加
+                    </li>
+                    <li><strong>令和6年の回復状況：</strong>
+                        総利用者数は95.5%まで回復、特に国内線は97.3%とほぼコロナ前水準
+                    </li>
+                    <li><strong>国際線の課題：</strong>
+                        回復率71.0%と依然として課題あり、インバウンド需要の更なる喚起が必要
+                    </li>
+                    <li><strong>アクセス改善の必要性：</strong>
+                        公共交通機関の利便性向上により、持続可能な空港アクセスの実現
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chart.js設定
+        Chart.defaults.font.size = 14;
+        Chart.defaults.font.family = "'Segoe UI', 'Noto Sans JP', sans-serif";
+
+        // タブ切り替え機能
+        function showTab(tabName) {
+            // すべてのタブコンテンツを非表示
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            // すべてのタブボタンを非アクティブに
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // 選択されたタブを表示
+            document.getElementById(tabName + '-tab').classList.add('active');
+            
+            // 選択されたタブボタンをアクティブに
+            event.target.classList.add('active');
+            
+            // 対応するチャートを初期化（初回のみ）
+            initializeChart(tabName);
+        }
+
+        // チャート初期化管理
+        let chartsInitialized = {
+            route: false,
+            purpose: false,
+            access: false,
+            estimation: false
+        };
+
+        function initializeChart(tabName) {
+            if (chartsInitialized[tabName]) return;
+            
+            switch(tabName) {
+                case 'route':
+                    createRouteChart();
+                    break;
+                case 'purpose':
+                    createPurposeChart();
+                    break;
+                case 'access':
+                    createAccessChart();
+                    break;
+                case 'estimation':
+                    createEstimationChart();
+                    break;
+            }
+            
+            chartsInitialized[tabName] = true;
+        }
+
+        // 路線別チャート
+        function createRouteChart() {
+            const ctx = document.getElementById('routeChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['2019年', '2021年', '令和6年(推計)'],
+                    datasets: [{
+                        label: '首都圏',
+                        data: [88.5, 75.8, 75.3],
+                        backgroundColor: 'rgba(30, 60, 114, 0.8)',
+                        borderColor: 'rgba(30, 60, 114, 1)',
+                        borderWidth: 2
+                    }, {
+                        label: '関西',
+                        data: [0.1, 19.1, 18.8],
+                        backgroundColor: 'rgba(255, 107, 53, 0.8)',
+                        borderColor: 'rgba(255, 107, 53, 1)',
+                        borderWidth: 2
+                    }, {
+                        label: '中部',
+                        data: [0.15, 2.9, 4.0],
+                        backgroundColor: 'rgba(76, 175, 80, 0.8)',
+                        borderColor: 'rgba(76, 175, 80, 1)',
+                        borderWidth: 2
+                    }, {
+                        label: 'その他',
+                        data: [11.25, 2.2, 1.9],
+                        backgroundColor: 'rgba(156, 39, 176, 0.8)',
+                        borderColor: 'rgba(156, 39, 176, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '路線別利用割合の推移 (%)',
+                            font: { size: 18 }
+                        },
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.dataset.label + ': ' + context.parsed.y.toFixed(1) + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            stacked: true,
+                        },
+                        y: {
+                            stacked: true,
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 利用目的チャート
+        function createPurposeChart() {
+            const ctx = document.getElementById('purposeChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: ['2019年', '2021年', '令和6年(推計)'],
+                    datasets: [{
+                        label: 'ビジネス（平日）',
+                        data: [58.3, 60.2, 59.5],
+                        borderColor: 'rgba(30, 60, 114, 1)',
+                        backgroundColor: 'rgba(30, 60, 114, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4
+                    }, {
+                        label: 'ビジネス（休日）',
+                        data: [36.1, 21.9, 28.5],
+                        borderColor: 'rgba(30, 60, 114, 0.5)',
+                        backgroundColor: 'rgba(30, 60, 114, 0.05)',
+                        borderWidth: 3,
+                        borderDash: [5, 5],
+                        tension: 0.4
+                    }, {
+                        label: '観光（平日）',
+                        data: [41.7, 23.3, 32.0],
+                        borderColor: 'rgba(255, 107, 53, 1)',
+                        backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4
+                    }, {
+                        label: '観光（休日）',
+                        data: [63.9, 49.3, 55.8],
+                        borderColor: 'rgba(255, 107, 53, 0.5)',
+                        backgroundColor: 'rgba(255, 107, 53, 0.05)',
+                        borderWidth: 3,
+                        borderDash: [5, 5],
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '利用目的別割合の推移 (%)',
+                            font: { size: 18 }
+                        },
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 70,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // アクセス手段チャート
+        function createAccessChart() {
+            const ctx = document.getElementById('accessChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['バス利用（62.2%）', '自家用車（31.9%）', 'その他（5.9%）'],
+                    datasets: [{
+                        data: [62.2, 31.9, 5.9],
+                        backgroundColor: [
+                            'rgba(30, 60, 114, 0.8)',
+                            'rgba(255, 107, 53, 0.8)',
+                            'rgba(76, 175, 80, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(30, 60, 114, 1)',
+                            'rgba(255, 107, 53, 1)',
+                            'rgba(76, 175, 80, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '令和6年推計 アクセス手段別割合',
+                            font: { size: 18 }
+                        },
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        // 令和6年推計チャート
+        function createEstimationChart() {
+            const ctx = document.getElementById('estimationChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'polarArea',
+                data: {
+                    labels: [
+                        '首都圏路線（144万人）',
+                        '関西路線（36万人）',
+                        'ビジネス利用（86万人）',
+                        '観光利用（86万人）',
+                        'バス利用（119万人）'
+                    ],
+                    datasets: [{
+                        data: [75.3, 18.8, 45, 45, 62.2],
+                        backgroundColor: [
+                            'rgba(30, 60, 114, 0.8)',
+                            'rgba(255, 107, 53, 0.8)',
+                            'rgba(76, 175, 80, 0.8)',
+                            'rgba(156, 39, 176, 0.8)',
+                            'rgba(255, 193, 7, 0.8)'
+                        ],
+                        borderColor: [
+                            'rgba(30, 60, 114, 1)',
+                            'rgba(255, 107, 53, 1)',
+                            'rgba(76, 175, 80, 1)',
+                            'rgba(156, 39, 176, 1)',
+                            'rgba(255, 193, 7, 1)'
+                        ],
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: '令和6年 主要指標の構成比（%）',
+                            font: { size: 18 }
+                        },
+                        legend: {
+                            position: 'right',
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.parsed + '%';
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        r: {
+                            beginAtZero: true,
+                            max: 80,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 初期表示で路線チャートを作成
+        createRouteChart();
+        chartsInitialized.route = true;
+    </script>
+</body>
+</html>
